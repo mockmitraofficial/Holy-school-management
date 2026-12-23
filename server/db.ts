@@ -20,7 +20,9 @@ import {
 import { formatCurrency, getTodayISO } from '../src/utils/calculations';
 import { createSeedDatabase } from './seed';
 
-const DATA_DIR = path.resolve(process.cwd(), 'data');
+const DATA_DIR = process.env.VERCEL
+  ? path.join('/tmp', 'studentos-data')
+  : path.resolve(process.cwd(), 'data');
 const DB_FILE = path.join(DATA_DIR, 'studentos.json');
 
 let memoryDb: StudentOSDatabase | null = null;
@@ -32,11 +34,15 @@ function ensureDir() {
 }
 
 function persist(db: StudentOSDatabase) {
-  ensureDir();
   db.lastUpdated = new Date().toISOString();
-  const tempPath = `${DB_FILE}.tmp`;
-  fs.writeFileSync(tempPath, JSON.stringify(db, null, 2), 'utf-8');
-  fs.renameSync(tempPath, DB_FILE);
+  try {
+    ensureDir();
+    const tempPath = `${DB_FILE}.tmp`;
+    fs.writeFileSync(tempPath, JSON.stringify(db, null, 2), 'utf-8');
+    fs.renameSync(tempPath, DB_FILE);
+  } catch (err) {
+    console.warn('Database disk persist skipped (in-memory copy updated):', err);
+  }
 }
 
 export function getDatabase(): StudentOSDatabase {

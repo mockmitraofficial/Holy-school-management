@@ -43,12 +43,21 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   if (token) headers.Authorization = `Bearer ${token}`;
 
   const res = await fetch(path, { ...options, headers });
-  const data = await res.json().catch(() => ({}));
+  const contentType = res.headers.get('content-type') || '';
+  const isJson = contentType.includes('application/json');
+  const data = isJson ? await res.json().catch(() => ({})) : {};
   if (!res.ok) {
-    const errMsg = (data as { error?: string }).error || `Request failed (${res.status})`;
+    const errMsg =
+      (data as { error?: string }).error ||
+      (!isJson && (res.status === 404 || res.status === 405)
+        ? `Backend API not reachable (${res.status}). Ensure /api serverless routes are deployed.`
+        : `Request failed (${res.status})`);
     const error = new Error(errMsg) as Error & { status?: number };
     error.status = res.status;
     throw error;
+  }
+  if (!isJson) {
+    throw new Error('Backend API returned an unexpected non-JSON response. Please check deployment routing.');
   }
   return data as T;
 }
