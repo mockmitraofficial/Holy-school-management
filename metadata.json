@@ -1,0 +1,6 @@
+{
+  "name": "StudentOS",
+  "description": "AI-powered student management system for Class 9th with natural language assistant, attendance tracking, academic records, observations, complaints, fees, and live analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
